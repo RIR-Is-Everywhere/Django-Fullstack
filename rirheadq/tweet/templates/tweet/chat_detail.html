@@ -1,0 +1,87 @@
+{% extends "layout.html" %}
+
+{% block title %}Chat with {{ other_user_display_name }} | Matrix.RIR{% endblock %}
+
+{% block content %}
+<section class="messaging-shell">
+    <aside class="panel thread-list">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">Inbox</span>
+                <h1>Messages</h1>
+            </div>
+        </div>
+        <div class="stack-sm">
+            {% for item in threads %}
+                <a class="thread-link {% if item.peer == other_user %}is-active{% endif %}" href="{% url 'chat_detail' item.peer.username %}">
+                    <div class="avatar">
+                        {% if item.peer.profile.profile_picture %}
+                            <img src="{{ item.peer.profile.profile_picture.url }}" alt="{{ item.peer_display_name }}">
+                        {% else %}
+                            {{ item.peer_display_name|first|upper }}
+                        {% endif %}
+                    </div>
+                    <div class="thread-copy">
+                        <strong class="thread-name"><a href="{% url 'profile_detail' item.peer.username %}">{{ item.peer_display_name }}</a></strong>
+                        <p class="muted">@{{ item.peer.username }}</p>
+                        <p class="muted thread-preview">
+                            {% if item.latest_message %}{{ item.latest_preview|truncatechars:42 }}{% else %}No messages yet{% endif %}
+                        </p>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    </aside>
+
+    <section class="panel chat-room">
+        <div class="chat-header">
+            <div>
+                <span class="eyebrow">Conversation</span>
+                <h1><a href="{% url 'profile_detail' other_user.username %}">{{ other_user_display_name }}</a></h1>
+                <p class="muted">@{{ other_user.username }}</p>
+            </div>
+            <a class="button button-secondary" href="{% url 'dashboard' %}">Back to feed</a>
+        </div>
+
+        <div id="chat-messages" class="chat-messages" data-chat-stream data-url="{% url 'chat_messages_partial' other_user.username %}">
+            {% include "tweet/partials/chat_messages.html" %}
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="chat-form stack-md">
+            {% csrf_token %}
+            <div class="chat-composer">
+                <div class="chat-input-wrap">
+                    {{ form.body.label_tag }}
+                    {{ form.body }}
+                </div>
+                <div class="chat-toolbar">
+                    <button class="media-icon-button media-icon-voice" type="button" title="Record voice message" data-voice-record>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 15.5a3.5 3.5 0 0 0 3.5-3.5V7a3.5 3.5 0 1 0-7 0v5a3.5 3.5 0 0 0 3.5 3.5Zm6-3.5a1 1 0 1 1 2 0 8 8 0 0 1-7 7.94V22a1 1 0 1 1-2 0v-2.06A8 8 0 0 1 4 12a1 1 0 1 1 2 0 6 6 0 0 0 12 0Z"/>
+                        </svg>
+                    </button>
+                    {{ form.voice }}
+
+                    <label class="media-icon-button" for="{{ form.image.id_for_label }}" title="Send picture">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M7 4a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm8.5 4.25a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5Zm2.5 8.5v.25H6v-.5l3.25-3.4a1 1 0 0 1 1.48.03l1.77 1.93 2.68-2.95a1 1 0 0 1 1.48-.01l1.34 1.46v3.19Z"/>
+                        </svg>
+                    </label>
+                    {{ form.image }}
+
+                    <label class="media-icon-button" for="{{ form.video.id_for_label }}" title="Send video">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 5.5A2.5 2.5 0 0 1 7.5 3h6A2.5 2.5 0 0 1 16 5.5v1.88l3.52-1.76A1.5 1.5 0 0 1 22 6.96v10.08a1.5 1.5 0 0 1-2.48 1.34L16 16.62v1.88A2.5 2.5 0 0 1 13.5 21h-6A2.5 2.5 0 0 1 5 18.5v-13Z"/>
+                        </svg>
+                    </label>
+                    {{ form.video }}
+                </div>
+            </div>
+            <div class="composer-footer">
+                <span class="muted">Messages refresh automatically. Seen status updates when the other person opens the chat. Code_RIR.</span>
+                <button class="button" type="submit">Send</button>
+            </div>
+        </form>
+    </section>
+</section>
+{% endblock %}

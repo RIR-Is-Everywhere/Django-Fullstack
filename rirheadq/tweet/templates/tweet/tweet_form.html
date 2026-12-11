@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+
+{% block title %}{% if tweet %}Edit Post{% else %}Create Post{% endif %} | Matrix.RIR{% endblock %}
+
+{% block content %}
+<section class="panel form-panel">
+    <span class="eyebrow">Post editor</span>
+    <h1>{% if tweet %}Edit your post{% else %}Create a post{% endif %}</h1>
+    <form method="post" enctype="multipart/form-data" class="stack-md" data-composer>
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="composer-footer">
+            <span class="muted" data-char-counter>280 characters left</span>
+            <button class="button" type="submit">Save</button>
+        </div>
+    </form>
+    <a href="{% url 'dashboard' %}" class="text-link">Back to feed</a>
+</section>
+{% endblock %}

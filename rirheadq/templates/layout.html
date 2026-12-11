@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Matrix.RIR{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+    <div class="site-shell">
+        <header class="site-header">
+            <a class="brand" href="{% url 'home' %}">
+                <span class="brand-mark">M</span>
+                <span>
+                    <strong>Matrix.RIR</strong>
+                    <small>Chat. Post. Stay connected.</small>
+                </span>
+            </a>
+            <nav class="site-nav">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}">Feed</a>
+                    <a href="{% url 'inbox' %}" class="nav-link-with-badge">
+                        <span>Messages</span>
+                        {% if unread_message_count %}
+                            <span class="nav-badge">{{ unread_message_count }}</span>
+                        {% endif %}
+                    </a>
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="button button-secondary">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}">Login</a>
+                    <a href="{% url 'register' %}" class="button">Create account</a>
+                {% endif %}
+            </nav>
+        </header>
+
+        {% if messages %}
+            <section class="flash-stack">
+                {% for message in messages %}
+                    <div class="flash">{{ message }}</div>
+                {% endfor %}
+            </section>
+        {% endif %}
+
+        {% if user.is_authenticated and unread_message_count %}
+            <a href="{% url 'inbox' %}" class="unread-popup">
+                <span class="unread-popup-badge">{{ unread_message_count }}</span>
+                <span>new message{% if unread_message_count > 1 %}s{% endif %}</span>
+            </a>
+        {% endif %}
+
+        <main class="page-wrap">
+            {% block content %}{% endblock %}
+        </main>
+        <footer class="site-footer">
+            <span>Code_RIR</span>
+        </footer>
+    </div>
+    <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

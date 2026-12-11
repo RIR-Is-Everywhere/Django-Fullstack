@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+
+{% block title %}Register | Matrix.RIR{% endblock %}
+
+{% block content %}
+<section class="auth-layout">
+    <div class="auth-copy">
+        <span class="eyebrow">Create your space</span>
+        <h1>Join fast and start posting or chatting right away.</h1>
+        <p>Registration signs you in immediately, so the feed and inbox are ready after one step.</p>
+    </div>
+    <div class="panel auth-panel">
+        <h2>Create account</h2>
+        <form method="post" class="stack-md auth-form">
+            {% csrf_token %}
+            {% for field in form %}
+                <p>
+                    {{ field.label_tag }}
+                    {% if field.name == "password1" or field.name == "password2" %}
+                        <span class="password-field" data-password-field>
+                            {{ field }}
+                            <button class="password-toggle" type="button" aria-label="Show password" data-password-toggle>
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12 5c5.23 0 9.27 3.11 10.8 6.5C21.27 14.89 17.23 18 12 18S2.73 14.89 1.2 11.5C2.73 8.11 6.77 5 12 5Zm0 2C8.2 7 5.14 9.07 3.4 11.5 5.14 13.93 8.2 16 12 16s6.86-2.07 8.6-4.5C18.86 9.07 15.8 7 12 7Zm0 1.75A3.75 3.75 0 1 1 8.25 12 3.75 3.75 0 0 1 12 8.75Zm0 2A1.75 1.75 0 1 0 13.75 12 1.75 1.75 0 0 0 12 10.75Z"/>
+                                </svg>
+                            </button>
+                        </span>
+                    {% else %}
+                        {{ field }}
+                    {% endif %}
+                    {% if field.help_text %}
+                        <span class="helptext">{{ field.help_text }}</span>
+                    {% endif %}
+                    {{ field.errors }}
+                </p>
+            {% endfor %}
+            {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+            <button class="button" type="submit">Register</button>
+        </form>
+        <p class="muted">Already registered? <a href="{% url 'login' %}{% if next %}?next={{ next }}{% endif %}">Login here</a>.</p>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ profile_display_name }} | Matrix.RIR{% endblock %}
+
+{% block content %}
+<section class="profile-page">
+    <section class="panel profile-banner">
+        <div class="profile-hero">
+            <div class="profile-avatar profile-avatar-large">
+                {% if profile_user.profile.profile_picture %}
+                    <img src="{{ profile_user.profile.profile_picture.url }}" alt="{{ profile_display_name }}">
+                {% else %}
+                    {{ profile_display_name|first|upper }}
+                {% endif %}
+            </div>
+            <div>
+                <span class="eyebrow">Profile</span>
+                <h1>{{ profile_display_name }}</h1>
+                <p class="muted">@{{ profile_user.username }}</p>
+                <p>{{ profile_user.email|default:"No email added" }}</p>
+            </div>
+        </div>
+        <div class="profile-stats">
+            <div class="panel stat-card">
+                <strong>{{ profile_posts|length }}</strong>
+                <span>posts / projects</span>
+            </div>
+            {% if is_own_profile %}
+                <form method="post" enctype="multipart/form-data" class="panel profile-picture-form stack-md">
+                    {% csrf_token %}
+                    {{ picture_form.as_p }}
+                    <button class="button button-secondary" type="submit">Save picture</button>
+                </form>
+            {% endif %}
+            {% if not is_own_profile %}
+                <form method="post" action="{% url 'start_chat' profile_user.username %}">
+                    {% csrf_token %}
+                    <button class="button" type="submit">Start chat</button>
+                </form>
+            {% else %}
+                <a class="button" href="{% url 'dashboard' %}">Back to feed</a>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="stack-lg">
+        {% for tweet in profile_posts %}
+            <article class="panel post-card">
+                <div class="post-header">
+                    <div class="avatar">
+                        {% if tweet.user.profile.profile_picture %}
+                            <img src="{{ tweet.user.profile.profile_picture.url }}" alt="{{ tweet.user_display_name }}">
+                        {% else %}
+                            {{ tweet.user_display_name|first|upper }}
+                        {% endif %}
+                    </div>
+                    <div>
+                        <h3>{{ tweet.user_display_name }}</h3>
+                        <p class="muted">@{{ tweet.user.username }} | {{ tweet.created_at|date:"M d, Y H:i" }}</p>
+                    </div>
+                </div>
+                <p class="post-body">{{ tweet.text }}</p>
+                {% if tweet.photo %}
+                    <img class="post-image" src="{{ tweet.photo.url }}" alt="Post image">
+                {% endif %}
+                {% if is_own_profile %}
+                    <div class="post-actions">
+                        <a class="button button-secondary" href="{% url 'tweet_edit' tweet.id %}">Edit</a>
+                        <a class="button button-ghost" href="{% url 'tweet_delete' tweet.id %}">Delete</a>
+                    </div>
+                {% endif %}
+            </article>
+        {% empty %}
+            <section class="panel simple-state">
+                <h2>No uploads yet</h2>
+                <p>This profile has not posted anything yet.</p>
+            </section>
+        {% endfor %}
+    </section>
+</section>
+{% endblock %}

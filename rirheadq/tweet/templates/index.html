@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+
+{% block title %}Matrix.RIR{% endblock %}
+
+{% block content %}
+<section class="hero-grid">
+    <div class="hero-copy">
+        <span class="eyebrow">Social app starter</span>
+        <h1>A social space for posting updates and private chats.</h1>
+        <p>Matrix.RIR gives users a lightweight feed, account system, image posts, and direct messages in one clean interface.</p>
+        <div class="hero-actions">
+            <a class="button" href="{% url 'register' %}">Start now</a>
+            <a class="button button-secondary" href="{% url 'login' %}">Login</a>
+        </div>
+        <div class="hero-stats">
+            <div class="panel stat-card">
+                <strong>{{ member_count }}</strong>
+                <span>members</span>
+            </div>
+            <div class="panel stat-card">
+                <strong>{{ recent_posts|length }}</strong>
+                <span>recent posts</span>
+            </div>
+        </div>
+    </div>
+    <div class="hero-preview panel">
+        <div class="preview-header">
+            <strong>Recent community posts</strong>
+            <small>Live after login</small>
+        </div>
+        <div class="preview-list">
+            {% for post in recent_posts %}
+                <article class="preview-post">
+                    <div class="avatar">
+                        {% if post.user.profile.profile_picture %}
+                            <img src="{{ post.user.profile.profile_picture.url }}" alt="{{ post.user_display_name }}">
+                        {% else %}
+                            {{ post.user_display_name|first|upper }}
+                        {% endif %}
+                    </div>
+                    <div>
+                        <h3><a href="{% url 'login' %}?next={% url 'profile_detail' post.user.username %}">{{ post.user_display_name }}</a></h3>
+                        <p class="muted">@{{ post.user.username }}</p>
+                        <p>{{ post.text|truncatechars:120 }}</p>
+                    </div>
+                </article>
+            {% empty %}
+                <p class="muted">No posts yet. Register and publish the first update.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

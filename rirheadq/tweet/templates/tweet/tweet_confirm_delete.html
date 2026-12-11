@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+
+{% block title %}Delete Post | Matrix.RIR{% endblock %}
+
+{% block content %}
+<section class="panel form-panel">
+    <span class="eyebrow">Delete post</span>
+    <h1>Remove this post?</h1>
+    <p class="muted">{{ tweet.text }}</p>
+    <form method="post" class="inline-actions">
+        {% csrf_token %}
+        <button class="button button-ghost" type="submit">Delete permanently</button>
+        <a class="button button-secondary" href="{% url 'dashboard' %}">Cancel</a>
+    </form>
+</section>
+{% endblock %}

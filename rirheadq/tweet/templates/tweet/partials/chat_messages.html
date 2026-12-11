@@ -1,0 +1,33 @@
+{% for message in thread.messages.all %}
+    <article class="message-bubble {% if message.sender == user %}message-own{% endif %}">
+        <div class="message-meta">
+            <strong>{% if message.sender.profile.display_name %}{{ message.sender.profile.display_name }}{% else %}{{ message.sender.username }}{% endif %}</strong>
+            <span>
+                {{ message.created_at|date:"M d, H:i" }}
+                {% if message.sender == user and message.seen_at %} · Seen{% endif %}
+            </span>
+        </div>
+        {% if message.body %}
+            <p>{{ message.body }}</p>
+        {% endif %}
+        {% if message.image %}
+            <img class="chat-attachment-image" src="{{ message.image.url }}" alt="Shared image">
+        {% endif %}
+        {% if message.video %}
+            <video class="chat-attachment-video" controls preload="metadata">
+                <source src="{{ message.video.url }}">
+                Your browser does not support video playback.
+            </video>
+        {% endif %}
+        {% if message.voice %}
+            <audio class="chat-attachment-audio" controls preload="metadata">
+                <source src="{{ message.voice.url }}">
+                Your browser does not support audio playback.
+            </audio>
+        {% endif %}
+    </article>
+{% empty %}
+    <div class="empty-chat-state">
+        <p class="muted">No messages yet. Send the first one.</p>
+    </div>
+{% endfor %}
